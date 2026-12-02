@@ -3963,6 +3963,11 @@ body.gal-dragging{ overflow:hidden !important; overscroll-behavior:none; }
 .invite-polaroids .pol-left.show{  transform:translateY(0) rotate(-5deg); }
 .invite-polaroids .pol-right.show{ transform:translateY(0) rotate(4deg); }
 .invite-polaroids .pol-wide.show{  transform:translateY(0) rotate(-3deg); }
+/* 확대 보기: 화살표는 항상 사진 안쪽 가장자리에 고정 (사진 크기에 따라 밖으로 빠지지 않게) */
+.gallery-lightbox-arrow.prev{ left:calc(50% - var(--lbw, 100vw) / 2 + 6px) !important; right:auto !important; }
+.gallery-lightbox-arrow.next{ right:calc(50% - var(--lbw, 100vw) / 2 + 6px) !important; left:auto !important; }
+/* 뜯어지는 조각: 미리 별도 레이어로 올려 첫 프레임 끊김 방지 */
+.tear-clone{ will-change:transform, opacity; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateZ(0); }
 /* Local preview: closing photo above the contact button. */
 .invite .closing-scripture {
   margin: 30px auto 24px !important;
@@ -4950,9 +4955,10 @@ function playTearAway(backdrop){
   const top = make(topClip, `50% ${tearY}px`);
   ticketEl.style.visibility = 'hidden';
 
+  // 들려 올라가다 멈칫하지 않고 속도가 이어지도록(첫 구간은 끝 속도를 남기고, 다음 구간은 느리게라도 바로 출발)
   bottom.animate([
-    { transform: 'translate(0px,0px) rotate(0deg)', easing: 'cubic-bezier(.3,0,.3,1)' },
-    { offset: 0.14, transform: `translate(${cx(4)}px,2px) rotate(4deg)`, easing: 'cubic-bezier(.5,0,.9,.55)' },
+    { transform: 'translate(0px,0px) rotate(0deg)', easing: 'cubic-bezier(.3,.2,.7,.6)' },
+    { offset: 0.14, transform: `translate(${cx(4)}px,2px) rotate(4deg)`, easing: 'cubic-bezier(.55,.1,.9,.55)' },
     { offset: 0.85, opacity: 1 },
     { transform: `translate(${cx(16)}px,${Math.round(H * 1.1)}px) rotate(16deg)`, opacity: 0 }
   ], { duration: 1700, fill: 'forwards' });
@@ -5683,6 +5689,17 @@ function copyLink(){
       for(let i=0;i<8;i++) setTimeout(()=>{ try{ o.label.click(); }catch(_){} }, i*42);
     }catch(_){}
   };
+})();
+
+// 확대 보기 화살표를 사진 가장자리 안쪽에 맞춤
+(function(){
+  const lb=document.getElementById('gallery-lightbox'), img=document.getElementById('gallery-lightbox-image');
+  if(!lb||!img) return;
+  const fit=()=>{ const w=img.getBoundingClientRect().width; if(w>0) lb.style.setProperty('--lbw', Math.round(w)+'px'); };
+  img.addEventListener('load',()=>requestAnimationFrame(fit));
+  new MutationObserver(()=>{ if(lb.classList.contains('open')){ fit(); setTimeout(fit,60); setTimeout(fit,250); } }).observe(lb,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>setTimeout(fit,30)).observe(img,{attributes:true,attributeFilter:['src']});
+  window.addEventListener('resize',fit); window.addEventListener('orientationchange',()=>setTimeout(fit,200));
 })();
 </script>
 </body>
