@@ -4010,6 +4010,11 @@ body.gal-dragging{ overflow:hidden !important; overscroll-behavior:none; }
 <style>
   #gallery-lightbox-close,
   #gallery-lightbox-count { color: #fff !important; }
+  #gallery-lightbox-image {
+    max-width: min(calc(100vw - 16px), 500px) !important;
+    max-height: calc(100vh - 160px) !important;
+    max-height: calc(100dvh - 160px) !important;
+  }
 </style>
 </head>
 <body class="intro-active">
@@ -4809,12 +4814,8 @@ galleryLightbox?.addEventListener('pointerup', event => {
     galleryLightboxImage.style.transition = 'transform 0.22s ease-out';
     galleryLightboxImage.style.transform = 'translateX(0)';
     if(Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
-    const bounds = galleryLightbox.getBoundingClientRect();
-    const relativeX = (event.clientX - bounds.left) / bounds.width;
-    if(relativeX < 0.25 || relativeX >= 0.75){
-      suppressGalleryClose = true;
-      slideGalleryLightbox(relativeX < 0.25 ? -1 : 1);
-    }
+    suppressGalleryClose = true;
+    handleGalleryTap(event);
   }
 });
 galleryLightbox?.addEventListener('pointercancel', () => {
@@ -4825,17 +4826,23 @@ galleryLightbox?.addEventListener('pointercancel', () => {
   galleryLightbox.classList.remove('drag-toward-left', 'drag-toward-right');
   galleryLightbox.style.removeProperty('--edge-blur-strength');
 });
-galleryLightbox?.addEventListener('click', event => {
-  if(suppressGalleryClose){
-    suppressGalleryClose = false;
-    event.preventDefault();
+function handleGalleryTap(event){
+  const bounds = galleryLightboxImage.getBoundingClientRect();
+  const {clientX: x, clientY: y} = event;
+  if(x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom){
+    closeGalleryLightbox();
     return;
   }
-  if(event.target === document.getElementById('gallery-lightbox-close')) return;
-  const bounds = galleryLightbox.getBoundingClientRect();
-  const relativeX = (event.clientX - bounds.left) / bounds.width;
+  const relativeX = (x - bounds.left) / bounds.width;
   if(relativeX < 0.25) slideGalleryLightbox(-1);
   else if(relativeX >= 0.75) slideGalleryLightbox(1);
+}
+galleryLightbox?.addEventListener('click', event => {
+  if(suppressGalleryClose || event.target.closest('#gallery-lightbox-close')){
+    suppressGalleryClose = false;
+    return;
+  }
+  if(!gallerySliding) handleGalleryTap(event);
 });
 document.addEventListener('keydown', event => {
   if(!galleryLightbox?.classList.contains('open')) return;
