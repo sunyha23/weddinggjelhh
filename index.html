@@ -4007,6 +4007,10 @@ body.gal-dragging{ overflow:hidden !important; overscroll-behavior:none; }
   font-weight: 400 !important;
 }
 </style>
+<style>
+  #gallery-lightbox-close,
+  #gallery-lightbox-count { color: #fff !important; }
+</style>
 </head>
 <body class="intro-active">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkRough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -4722,8 +4726,12 @@ async function slideGalleryLightbox(step){
   const sourceImage = galleryItems[nextIndex].querySelector('img');
   const preload = new Image();
   preload.src = sourceImage.src;
-  try { await preload.decode(); } catch (_) {
-    await new Promise(resolve => { preload.onload = preload.onerror = resolve; });
+  try {
+    await preload.decode();
+  } catch (_) {
+    gallerySliding = false;
+    galleryLightboxImage.style.transform = 'translateX(0)';
+    return;
   }
   if(!galleryLightbox.classList.contains('open')) { gallerySliding = false; return; }
 
@@ -4767,7 +4775,9 @@ let galleryDragStartY = null;
 let suppressGalleryClose = false;
 galleryLightbox?.addEventListener('wheel', event => event.preventDefault(), { passive: false });
 galleryLightbox?.addEventListener('pointerdown', event => {
-  if(event.target !== galleryLightbox || gallerySliding) return;
+  suppressGalleryClose = false;
+  if((event.target !== galleryLightbox && event.target !== galleryLightboxImage) || gallerySliding) return;
+  if(event.pointerType === 'mouse' && event.button !== 0) return;
   galleryDragStartX = event.clientX;
   galleryDragStartY = event.clientY;
   galleryLightboxImage.style.transition = 'none';
@@ -4798,6 +4808,13 @@ galleryLightbox?.addEventListener('pointerup', event => {
   } else {
     galleryLightboxImage.style.transition = 'transform 0.22s ease-out';
     galleryLightboxImage.style.transform = 'translateX(0)';
+    if(Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
+    const bounds = galleryLightbox.getBoundingClientRect();
+    const relativeX = (event.clientX - bounds.left) / bounds.width;
+    if(relativeX < 0.25 || relativeX >= 0.75){
+      suppressGalleryClose = true;
+      slideGalleryLightbox(relativeX < 0.25 ? -1 : 1);
+    }
   }
 });
 galleryLightbox?.addEventListener('pointercancel', () => {
@@ -4814,17 +4831,11 @@ galleryLightbox?.addEventListener('click', event => {
     event.preventDefault();
     return;
   }
-  if(event.target !== galleryLightbox && event.target !== galleryLightboxImage) return;
+  if(event.target === document.getElementById('gallery-lightbox-close')) return;
   const bounds = galleryLightbox.getBoundingClientRect();
-  const edgeWidth = bounds.width * 0.25;
-  const x = event.clientX - bounds.left;
-  if(x < edgeWidth){
-    slideGalleryLightbox(1);
-  } else if(x >= bounds.width - edgeWidth){
-    slideGalleryLightbox(-1);
-  } else if(event.target === galleryLightbox){
-    closeGalleryLightbox();
-  }
+  const relativeX = (event.clientX - bounds.left) / bounds.width;
+  if(relativeX < 0.25) slideGalleryLightbox(-1);
+  else if(relativeX >= 0.75) slideGalleryLightbox(1);
 });
 document.addEventListener('keydown', event => {
   if(!galleryLightbox?.classList.contains('open')) return;
