@@ -4011,7 +4011,7 @@ body.gal-dragging{ overflow:hidden !important; overscroll-behavior:none; }
   #gallery-lightbox-close,
   #gallery-lightbox-count { color: #fff !important; }
   #gallery-lightbox-image {
-    max-width: min(calc(100vw - 16px), 500px) !important;
+    max-width: min(calc(100vw - clamp(8px, 2vw, 16px)), 640px) !important;
     max-height: calc(100vh - 160px) !important;
     max-height: calc(100dvh - 160px) !important;
   }
@@ -4829,7 +4829,7 @@ galleryLightbox?.addEventListener('pointercancel', () => {
 function handleGalleryTap(event){
   const bounds = galleryLightboxImage.getBoundingClientRect();
   const {clientX: x, clientY: y} = event;
-  if(x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom){
+  if(y < bounds.top || y > bounds.bottom){
     closeGalleryLightbox();
     return;
   }
