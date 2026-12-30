@@ -4201,9 +4201,7 @@ body.gal-dragging{ overflow:hidden !important; overscroll-behavior:none; }
 
   <div class="gallery-lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="갤러리 사진 크게 보기">
     <button class="gallery-lightbox-close" id="gallery-lightbox-close" type="button" aria-label="닫기">×</button>
-    <button class="gallery-lightbox-arrow prev" id="gallery-lightbox-prev" type="button" aria-label="이전 사진">‹</button>
     <img id="gallery-lightbox-image" alt="확대된 웨딩 사진" draggable="false">
-    <button class="gallery-lightbox-arrow next" id="gallery-lightbox-next" type="button" aria-label="다음 사진">›</button>
     <div class="gallery-lightbox-count" id="gallery-lightbox-count"></div>
   </div>
 
@@ -4764,8 +4762,6 @@ galleryItems.forEach((item, index) => {
   });
 });
 document.getElementById('gallery-lightbox-close')?.addEventListener('click', closeGalleryLightbox);
-document.getElementById('gallery-lightbox-prev')?.addEventListener('click', () => slideGalleryLightbox(-1));
-document.getElementById('gallery-lightbox-next')?.addEventListener('click', () => slideGalleryLightbox(1));
 let galleryDragStartX = null;
 let galleryDragStartY = null;
 let suppressGalleryClose = false;
