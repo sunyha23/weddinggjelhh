@@ -4814,7 +4814,17 @@ galleryLightbox?.addEventListener('click', event => {
     event.preventDefault();
     return;
   }
-  if(event.target === galleryLightbox) closeGalleryLightbox();
+  if(event.target !== galleryLightbox && event.target !== galleryLightboxImage) return;
+  const bounds = galleryLightbox.getBoundingClientRect();
+  const edgeWidth = bounds.width * 0.25;
+  const x = event.clientX - bounds.left;
+  if(x < edgeWidth){
+    slideGalleryLightbox(1);
+  } else if(x >= bounds.width - edgeWidth){
+    slideGalleryLightbox(-1);
+  } else if(event.target === galleryLightbox){
+    closeGalleryLightbox();
+  }
 });
 document.addEventListener('keydown', event => {
   if(!galleryLightbox?.classList.contains('open')) return;
